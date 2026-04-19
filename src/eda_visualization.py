@@ -43,7 +43,7 @@ def plot_pre_failure_patterns(df, sensor, failure_date, window_hours=48, save=Tr
     axes[0].legend()
     axes[0].grid(True, alpha=0.3)
     
-    # 2. Moyennes mobiles (differentes fenetres)
+    # 2. Moyennes mobiles (différentes fenêtres)
     if f'{sensor}_ma_short' in subset.columns:
         axes[1].plot(subset.index, subset[f'{sensor}_ma_short'], label='1min', alpha=0.8)
     if f'{sensor}_ma_medium' in subset.columns:
@@ -55,7 +55,7 @@ def plot_pre_failure_patterns(df, sensor, failure_date, window_hours=48, save=Tr
     axes[1].legend()
     axes[1].grid(True, alpha=0.3)
     
-    # 3. Ecart-type mobile
+    # 3. Écart-type mobile
     if f'{sensor}_std_short' in subset.columns:
         axes[2].plot(subset.index, subset[f'{sensor}_std_short'], 'g-', label='1min', alpha=0.8)
     if f'{sensor}_std_medium' in subset.columns:
@@ -65,7 +65,7 @@ def plot_pre_failure_patterns(df, sensor, failure_date, window_hours=48, save=Tr
     axes[2].legend()
     axes[2].grid(True, alpha=0.3)
     
-    # 4. Difference (taux de variation)
+    # 4. Différence (taux de variation)
     if f'{sensor}_diff' in subset.columns:
         axes[3].plot(subset.index, subset[f'{sensor}_diff'], 'purple', alpha=0.7)
         axes[3].axhline(0, color='k', linestyle='-', alpha=0.3)

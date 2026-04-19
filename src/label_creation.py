@@ -57,17 +57,25 @@ def create_labels(df, failure_periods=FAILURE_PERIODS, warning_hours=24):
         if n_warning > 0:
             print(f"  Warning 24h avant {start[:10]}: {n_warning} points")
     
-    # Statistiques
+    # Statistiques détaillées
     n_anomalies = (df['label'] == 1).sum()
     n_normal = (df['label'] == 0).sum()
     
     print(f"\n[OK] Distribution des labels:")
     print(f"  Normal:   {n_normal} ({100*n_normal/len(df):.2f}%)")
     print(f"  Anomalie: {n_anomalies} ({100*n_anomalies/len(df):.2f}%)")
-
-    if n_anomalies / len(df) < 0.01:
-        print(f"\n[WARN] CLASSE DESEQUILIBREE: {100*n_anomalies/len(df):.2f}% de pannes")
-        print("   -> Necessite SMOTE ou class_weight")
+    
+    # Calculer l'imbalance ratio
+    if n_anomalies > 0:
+        imbalance_ratio = n_normal / n_anomalies
+        print(f"\n[WARN] Imbalance ratio: {imbalance_ratio:.1f}:1 (normal:anomaly)")
+        
+        if imbalance_ratio > 100:
+            print("   -> Déséquilibre EXTRÊME: SMOTE ou class_weight='balanced' OBLIGATOIRE")
+        elif imbalance_ratio > 10:
+            print("   -> Déséquilibre important: class_weight='balanced' recommandé")
+        else:
+            print("   -> Déséquilibre modéré: gérable")
     
     return df
 

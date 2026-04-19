@@ -88,15 +88,15 @@ def final_evaluation(models, compressed, X_test, y_test, best_model_name, compre
     print(f"  Reel Normal    {cm[0,0]:6d}  {cm[0,1]:5d}")
     print(f"       Panne     {cm[1,0]:6d}  {cm[1,1]:5d}")
 
-    # Interpretation metier
+    # Interprétation métier
     tn, fp, fn, tp = cm.ravel()
     print(f"\n  [OK] Vrais negatifs (normal detecte):   {tn}")
     print(f"  [WARN] Faux positifs (alarme fausse):   {fp}")
     print(f"  [X] Faux negatifs (panne manquee):      {fn} [*] CRITIQUE")
     print(f"  [OK] Vrais positifs (panne detectee):   {tp}")
 
-    # Metriques de deploiement
-    print("\n[DEPLOY] METRIQUES DE DEPLOIEMENT:")
+    # Métriques de déploiement
+    print("\n[DEPLOY] MÉTRIQUES DE DÉPLOIEMENT:")
     latency_ms = measure_inference_time(model, X_test, n_runs=100)
     print(f"  Latence d'inference: {latency_ms:.2f} ms")
 
