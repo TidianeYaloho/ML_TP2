@@ -1,118 +1,142 @@
-# ML TP2 - Predictive Modeling for I4.0
+# ML TP2 — Predictive Modeling for Industry 4.0
+## MetroPT-3 Air Compressor — Predictive Maintenance
 
-## Virtual Environment: `TP2_ML_ENV`
+---
 
-### Activation (Windows)
-```bash
-TP2_ML_ENV\Scripts\activate
-```
+## 1. Task Definition
 
-### Installation des dépendances
-```bash
-pip install numpy pandas scikit-learn imbalanced-learn torch matplotlib seaborn tqdm
-```
+**Task**: Binary classification — anomaly/failure detection  
+**Dataset**: MetroPT-3 (UCI ML Repository) — 1,048,575 sensor readings from an industrial air compressor  
+**Target variable**: `label` — `0` (Normal) vs `1` (Failure warning, 24h before known failure)  
+**Class distribution**: ~95% Normal / ~5% Anomaly (imbalanced)
 
-## Project Structure
+**Evaluation metrics**: F2-score (recall-prioritized) and PR-AUC, chosen because:
+- A missed failure (False Negative) is critical in an industrial context
+- PR-AUC is more informative than ROC-AUC under class imbalance
 
+---
+
+## 2. Dataset Download
+
+> The dataset is NOT included due to its size (~151 MB).
+
+Download from the UCI ML Repository:  
+🔗 https://archive.ics.uci.edu/dataset/791/metropt+3+dataset
+
+Place the file at the root of this project:
 ```
 TP2/
-├── TP2_ML_ENV/
-├── MetroPT3(AirCompressor)(in).csv
-├── main.py                          # Lance tout le pipeline
-├── README.md
-├── requirements.txt
-├── figures/                         # Visualisations générées
-└── src/                             # 14 modules
-    ├── 01_data_loading.py           # Chargement + parsing dates
-    ├── 02_data_exploration.py       # Analyse distributions
-    ├── 02b_temporal_features.py     # ⭐ Fenêtres métier (1min, 10min, 1h, 24h)
-    ├── 02c_eda_visualization.py     # ⭐ Visualisation patterns pré-panne
-    ├── 03_data_preprocessing.py     # Winsorization
-    ├── 03b_label_creation.py        # ⭐ Labels pannes MetroPT-3
-    ├── 04_data_split.py             # ⭐ Split + anti-fuite temporelle
-    ├── 05_feature_scaling.py        # StandardScaler
-    ├── 06_model_training.py         # ⭐ SMOTE + class_weight
-    ├── 07_model_evaluation.py       # ⭐ F2-score + PR-AUC
-    ├── 08_model_comparison.py       # Comparaison
-    ├── 09_model_selection.py        # Sélection par F2
-    ├── 10_model_compression.py      # ⭐ Pruning + Quantization PyTorch
-    └── 11_final_evaluation.py       # ⭐ Test + latence + taille
+└── MetroPT3(AirCompressor)(in).csv   ← place here
 ```
 
-## Améliorations Clés
+---
 
-| Aspect | Avant | Après |
-|--------|-------|-------|
-| **Fenêtres temporelles** | 10, 60 points fixes | 1min, 10min, 1h, 24h (métier) |
-| **Labels** | Hypothétique | Vraies pannes MetroPT-3 |
-| **Fuite temporelle** | Non vérifiée | ✅ Assertions de protection |
-| **Visualisation** | Aucune | Patterns 48h avant panne |
-| **Outliers** | Supprimés | Winsorization (plafonnement) |
-| **Déséquilibre** | Ignoré | SMOTE + class_weight |
-| **Métriques** | ROC-AUC | PR-AUC + F2-score |
-| **Compression** | Simpliste | PyTorch pruning + int8 |
-| **Déploiement** | Non mesuré | Latence + taille |
+## 3. Installation
 
-## ML Pipeline (13 Steps)
+### Create a virtual environment (recommended)
+```bash
+python -m venv venv
+venv\Scripts\activate        # Windows
+# source venv/bin/activate   # Linux/macOS
+```
 
-| Step | Module | Description |
-|------|--------|-------------|
-| 1 | data_loading.py | Charge CSV avec parsing dates |
-| 2 | data_exploration.py | Analyse distributions |
-| 2b | temporal_features.py | ⭐ Rolling, lag, diff (fenêtres métier) |
-| 2c | eda_visualization.py | ⭐ Graphiques patterns pré-panne |
-| 3 | data_preprocessing.py | Winsorization outliers |
-| 3b | label_creation.py | ⭐ Labels pannes (0=normal, 1=panne) |
-| 4 | data_split.py | ⭐ Split chronologique + anti-fuite |
-| 5 | feature_scaling.py | StandardScaler |
-| 6 | model_training.py | ⭐ LR, RF, GB, MLP avec SMOTE |
-| 7 | model_evaluation.py | ⭐ F2, PR-AUC (vs ROC-AUC) |
-| 8 | model_comparison.py | Tableau comparatif |
-| 9 | model_selection.py | Sélection par F2 |
-| 10 | model_compression.py | ⭐ Pruning magnitude + Quantization int8 |
-| 11 | final_evaluation.py | ⭐ Test + métriques déploiement |
+### Install dependencies
+```bash
+pip install -r requirements.txt
+```
 
-## Exécution
+---
+
+## 4. Execution
 
 ```bash
-# Activer environnement
-TP2_ML_ENV\Scripts\activate
-
-# Installer dépendances
-pip install imbalanced-learn torch matplotlib
-
-# Lancer pipeline complet
 python main.py
 ```
 
-## Résultats Attendus
+The full pipeline runs automatically in 11 steps:
 
-- **F2-score** > 0.8 (privilégie recall - ne pas manquer de pannes)
-- **PR-AUC** élevé (métrique adaptée au déséquilibre)
-- **Latence** < 100ms (temps réel)
-- **Compression** > 50% sans perte significative
-- **Figures** dans `figures/` montrant patterns pré-panne
+| Step | Description |
+|------|-------------|
+| 1 | Data loading and date parsing |
+| 2 | Data exploration (distributions, missing values) |
+| 2b | Temporal feature engineering (rolling windows: 1min, 5min, 30min, 1h) |
+| 3b | Label creation (failure periods from MetroPT-3 documentation) |
+| 2c | EDA visualization — sensor patterns 48h before failures |
+| 3 | Outlier treatment (Winsorization 1%-99%) |
+| 4 | Chronological train/val/test split (70/15/15) with temporal leakage check |
+| 5 | Feature scaling (StandardScaler fit on train only) |
+| 6 | Model training (Logistic Regression, Random Forest, Gradient Boosting, MLP) |
+| 7 | Evaluation with threshold tuning (optimal threshold for F2-score) |
+| 8-11 | Comparison, selection, compression, final test evaluation |
 
-## Protection contre la Fuite Temporelle
+**Outputs:**
+- Figures saved in `figures/`
+- Results and metrics printed to console
 
-```python
-# Dans 04_data_split.py
-assert train_end_time < val_start_time, "❌ FUITE: train après val!"
-assert val_end_time < test_start_time, "❌ FUITE: val après test!"
-print("✅ Pas de fuite temporelle")
+---
+
+## 5. Project Structure
+
+```
+TP2/
+├── main.py                  # Entry point — runs the full pipeline
+├── requirements.txt         # Python dependencies
+├── README.md
+├── rapport/
+│   └── Rapport_TP2.pdf      # Written report (1-2 pages)
+├── figures/                 # Generated visualizations
+│   ├── eda_TP2_2020-04-18.png
+│   └── eda_TP2_2020-05-29.png
+└── src/                     # Pipeline modules
+    ├── config.py            # Global config (seed=42, hyperparameters)
+    ├── data_loading.py
+    ├── data_exploration.py
+    ├── temporal_features.py
+    ├── label_creation.py
+    ├── eda_visualization.py
+    ├── data_preprocessing.py
+    ├── data_split.py
+    ├── feature_scaling.py
+    ├── model_training.py
+    ├── model_evaluation.py
+    ├── model_comparison.py
+    ├── model_selection.py
+    ├── model_compression.py
+    └── final_evaluation.py
 ```
 
-## Métriques pour Maintenance Prédictive
+---
 
-- **F2-score**: Privilégie le recall (beta=2)
-  - Faux négatif = panne manquée = CRITIQUE
-  - Mieux vaut faux positif (fausse alarme)
-  
-- **PR-AUC**: Precision-Recall AUC
-  - Meilleur que ROC-AUC pour données déséquilibrées
-  - Se concentre sur classe positive (pannes)
+## 6. Reproducibility
 
-- **Latence**: Temps d'inférence
-  - < 10ms: acceptable pour temps réel
-  - < 100ms: acceptable pour monitoring
-  - > 100ms: trop lent
+All experiments use a fixed random seed: **`SEED = 42`** (defined in `src/config.py`).
+
+---
+
+## 7. Key Results Summary
+
+| Model | Precision | Recall | F2 | PR-AUC |
+|---|---|---|---|---|
+| Logistic Regression | 0.32 | 0.30 | 0.31 | 0.27 |
+| **Random Forest** ✓ | **0.25** | **0.66** | **0.50** | **0.26** |
+| Gradient Boosting | 0.16 | 0.08 | 0.09 | 0.14 |
+| MLP | 0.04 | 0.04 | 0.04 | 0.13 |
+
+**Selected model**: Random Forest (best F2-score on validation set)  
+**Optimal threshold**: 0.01 (tuned on validation set to maximize F2)
+
+| Version | F2 (Test) | Model Size | Latency |
+|---|---|---|---|
+| Original RF | 0.369 | 763 KB | 0.06 ms |
+| Pruned RF (ccp_alpha) | — | 144 KB (−81%) | — |
+
+---
+
+## 8. Dependencies
+
+See `requirements.txt`. Main libraries:
+- `scikit-learn` — ML models and preprocessing
+- `torch` — MLP and model compression (pruning, quantization)
+- `pandas`, `numpy` — data manipulation
+- `matplotlib`, `seaborn` — visualization
+- `imbalanced-learn` — SMOTE (available but not used due to temporal leakage risk)

@@ -36,6 +36,7 @@ from model_comparison import compare_models
 from model_selection import select_best_model
 from model_compression import compress_models
 from final_evaluation import final_evaluation
+from plot_results import plot_all_figures
 
 # Configuration
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -64,7 +65,7 @@ def main():
     df = create_labels(df)
     
     # STEP 2c: EDA Visualization (Patterns pré-panne)
-    visualize_all_failures(df, sensor='TP2', n_examples=2)
+    visualize_all_failures(df, sensor='TP2', n_examples=3)
     
     # STEP 3: Data Preprocessing (Winsorization)
     df = preprocess_data(df, target_col='label')
@@ -107,6 +108,9 @@ def main():
         models, compressed, X_test_scaled, y_test, 
         best_model_name, compression_info, optimal_thresholds
     )
+    
+    # STEP 12: Génération de toutes les figures d'évaluation
+    plot_all_figures(models, compressed, X_test_scaled, y_test, features)
     
     print("\n" + "#"*70)
     print("# ✅ PIPELINE ML TERMINÉ AVEC SUCCÈS")
