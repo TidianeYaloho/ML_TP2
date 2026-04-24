@@ -49,6 +49,7 @@ pip install -r requirements.txt
 
 ## 4. Execution
 
+### Pipeline complet (entraînement + évaluation)
 ```bash
 python main.py
 ```
@@ -104,6 +105,74 @@ TP2/
     ├── model_compression.py
     └── final_evaluation.py
 ```
+
+---
+
+## 4. Execution
+
+### Pipeline complet (entraînement + évaluation)
+```bash
+python main.py
+```
+
+The full pipeline runs automatically in 11 steps:
+
+| Step | Description |
+|------|-------------|
+| 1 | Data loading and date parsing |
+| 2 | Data exploration (distributions, missing values) |
+| 2b | Temporal feature engineering (rolling windows: 1min, 5min, 30min, 1h) |
+| 3b | Label creation (failure periods from MetroPT-3 documentation) |
+| 2c | EDA visualization — sensor patterns 48h before failures |
+| 3 | Outlier treatment (Winsorization 1%-99%) |
+| 4 | Chronological train/val/test split (70/15/15) with temporal leakage check |
+| 5 | Feature scaling (StandardScaler fit on train only) |
+| 6 | Model training (Logistic Regression, Random Forest, Gradient Boosting, MLP) |
+| 7 | Evaluation with threshold tuning (optimal threshold for F2-score) |
+| 8-11 | Comparison, selection, compression, final test evaluation |
+
+**Outputs:**
+- Figures saved in `figures/`
+- Results and metrics printed to console
+
+<<<<<<< HEAD
+---
+
+## 5. Project Structure
+
+```
+TP2/
+├── main.py                  # Entry point — runs the full pipeline
+├── requirements.txt         # Python dependencies
+├── README.md
+├── rapport/
+│   └── Rapport_TP2.pdf      # Written report (1-2 pages)
+├── figures/                 # Generated visualizations
+│   ├── eda_TP2_2020-04-18.png
+│   └── eda_TP2_2020-05-29.png
+└── src/                     # Pipeline modules
+    ├── config.py            # Global config (seed=42, hyperparameters)
+    ├── data_loading.py
+    ├── data_exploration.py
+    ├── temporal_features.py
+    ├── label_creation.py
+    ├── eda_visualization.py
+    ├── data_preprocessing.py
+    ├── data_split.py
+    ├── feature_scaling.py
+    ├── model_training.py
+    ├── model_evaluation.py
+    ├── model_comparison.py
+    ├── model_selection.py
+    ├── model_compression.py
+    └── final_evaluation.py
+```
+=======
+Le projet implémente des vérifications strictes pour éviter la fuite temporelle :
+- **Assertions automatiques** garantissent que les données de validation et test viennent chronologiquement après l'entraînement
+- **Protection critique** pour la maintenance prédictive où l'ordre temporel est essentiel
+- **Messages d'erreur clairs** en cas de problème détecté
+>>>>>>> a1dab20f6aaa9cc338832a66ce62c9491e17110e
 
 ---
 

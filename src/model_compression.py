@@ -72,8 +72,8 @@ def compress_models(models, X_train, y_train, best_model_name, model_path='model
             pickle.dump(original_model, f)
         original_size = os.path.getsize(original_path) / (1024 * 1024)
         
-        # AMÉLIORATION: Utiliser ccp_alpha pour Cost-Complexity Pruning
-        # ccp_alpha'élague les arbres en fonction de la complexité
+        # Utiliser ccp_alpha pour Cost-Complexity Pruning
+        # ccp_alpha élague les arbres en fonction de la complexité
         # Plus ccp_alpha est grand, plus les arbres sont petits
         compressed['rf_pruned'] = RandomForestClassifier(
             n_estimators=100,  # Garder 100 arbres

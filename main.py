@@ -2,18 +2,10 @@
 # ML TP2 - MAIN RUNNER (Version Améliorée)
 # ============================================================================
 """
-Pipeline ML complet pour MetroPT-3 avec améliorations critiques.
-
-AMÉLIORATIONS vs version basique:
-✓ Fenêtres temporelles métier (1min, 10min, 1h, 24h)
-✓ Labels de pannes réels depuis les périodes connues
-✓ Vérification anti-fuite temporelle (assertions)
-✓ Visualisation patterns pré-panne
-✓ Gestion déséquilibre (class_weight='balanced' ONLY - PAS de SMOTE)
-✓ Métriques adaptées (F2-score, PR-AUC)
-✓ Compression PyTorch (pruning + quantization int8)
-✓ Métriques déploiement (latence, taille)
-✓ Feature Importance analysis
+Pipeline ML complet pour MetroPT-3.
+Inclut features temporelles, labels de pannes, vérification anti-fuite,
+visualisation patterns, gestion déséquilibre, métriques adaptées,
+compression PyTorch et métriques de déploiement.
 """
 
 import sys

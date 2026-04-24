@@ -7,7 +7,7 @@ import pandas as pd
 import numpy as np
 
 # Fenêtres adaptées au contexte industriel (données seconde par seconde)
-# AMÉLIORATION: Fenêtres plus courtes pour meilleure détection précoce
+# Choix des fenêtres optimisé pour la détection précoce de pannes
 WINDOWS = {
     'short': 60,       # 1 minute : réactions rapides du système
     'medium': 300,     # 5 minutes : tendances locales (réduit de 10min)
@@ -55,19 +55,23 @@ def create_temporal_features(df):
                 window=window, min_periods=1
             ).std().fillna(0)
             
-            # Min/Max
-            df_features[f'{col}_min_{name}'] = df_features[col].rolling(
-                window=window, min_periods=1
-            ).min()
-            df_features[f'{col}_max_{name}'] = df_features[col].rolling(
-                window=window, min_periods=1
-            ).max()
+            # Range (max - min) - plus informatif que min/max séparés
+            df_features[f'{col}_range_{name}'] = (
+                df_features[col].rolling(window=window, min_periods=1).max() -
+                df_features[col].rolling(window=window, min_periods=1).min()
+            )
             
-            print(f"    -> ma_{name}, std_{name}, min_{name}, max_{name}")
+            print(f"    -> ma_{name}, std_{name}, range_{name}")
     
-    # Différences (taux de variation)
+    # Différences (taux de variation) + dérivée seconde
     for col in numeric_cols[:5]:
+        # Première dérivée (changement instantané)
         df_features[f'{col}_diff'] = df_features[col].diff().fillna(0)
+        
+        # Deuxième dérivée (accélération du changement)
+        df_features[f'{col}_diff2'] = df_features[f'{col}_diff'].diff().fillna(0)
+        
+        # Changement sur 10 secondes
         df_features[f'{col}_diff_10'] = df_features[col].diff(10).fillna(0)
         # pct_change can produce inf when dividing by zero - replace inf with 0
         df_features[f'{col}_pct_change'] = df_features[col].pct_change().replace([np.inf, -np.inf], 0).fillna(0)
